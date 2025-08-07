@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cassette Playlist Optimizer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            padding: 30px;
+        }
+
+        .input-section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border: 1px solid #e9ecef;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .input-group input, .input-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        .input-group input:focus, .input-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .input-group textarea {
+            resize: vertical;
+            min-height: 120px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .input-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .results-section {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .cassette-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .cassette-side {
+            background: linear-gradient(145deg, #2c3e50, #34495e);
+            border-radius: 15px;
+            padding: 25px;
+            color: white;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .side-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .side-title {
+            font-size: 1.4em;
+            font-weight: 600;
+        }
+
+        .side-duration {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 0.9em;
+        }
+
+        .track-list {
+            list-style: none;
+        }
+
+        .track-item {
+            background: rgba(255, 255, 255, 0.1);
+            margin-bottom: 8px;
+            padding: 12px 15px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.2s ease;
+        }
+
+        .track-item:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .track-name {
+            font-weight: 500;
+        }
+
+        .track-duration {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.85em;
+        }
+
+        .stats-section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            border: 1px solid #e9ecef;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #6c757d;
+            font-size: 0.9em;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border: 1px solid #f5c6cb;
+        }
+
+        .help-text {
+            color: #6c757d;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .input-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .cassette-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎵 Cassette Playlist Optimizer</h1>
+            <p>Optimally distribute your tracks across both sides of a cassette tape</p>
+        </div>
+
+        <div class="main-content">
+            <div class="input-section">
+                <div class="input-row">
+                    <div class="input-group">
+                        <label for="tracks">Track List (one per line: "Track Name - Duration in minutes")</label>
+                        <textarea id="tracks" placeholder="Track 1 - 3.5&#10;Track 2 - 4.2&#10;Track 3 - 2.8&#10;Track 4 - 5.1"></textarea>
+                        <div class="help-text">Enter track names and durations separated by " - ". Durations can be in decimal minutes (e.g., 3.5) or MM:SS format (e.g., 3:30)</div>
+                    </div>
+                    <div class="input-group">
+                        <label for="capacity">Cassette Capacity (minutes per side)</label>
+                        <input type="number" id="capacity" value="45" min="1" step="0.1">
+                        <div class="help-text">Standard cassette lengths: C60 (30min), C90 (45min), C120 (60min)</div>
+                    </div>
+                </div>
+                <button class="btn" onclick="optimizePlaylist()">🎯 Optimize Playlist</button>
+                <div id="error-container"></div>
+            </div>
+
+            <div id="results" class="results-section">
+                <div class="cassette-container">
+                    <div class="cassette-side">
+                        <div class="side-header">
+                            <div class="side-title">Side A</div>
+                            <div class="side-duration" id="side-a-duration">0:00</div>
+                        </div>
+                        <ul id="side-a-tracks" class="track-list"></ul>
+                    </div>
+                    <div class="cassette-side">
+                        <div class="side-header">
+                            <div class="side-title">Side B</div>
+                            <div class="side-duration" id="side-b-duration">0:00</div>
+                        </div>
+                        <ul id="side-b-tracks" class="track-list"></ul>
+                    </div>
+                </div>
+
+                <div class="stats-section">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-value" id="total-tracks">0</div>
+                            <div class="stat-label">Total Tracks</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="total-duration">0:00</div>
+                            <div class="stat-label">Total Duration</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="side-a-dead-air">0:00</div>
+                            <div class="stat-label">Side A Dead Air</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="side-b-dead-air">0:00</div>
+                            <div class="stat-label">Side B Dead Air</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="efficiency">0%</div>
+                            <div class="stat-label">Tape Efficiency</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function parseDuration(durationStr) {
+            // Handle MM:SS format
+            if (durationStr.includes(':')) {
+                const [minutes, seconds] = durationStr.split(':').map(Number);
+                return minutes + (seconds / 60);
+            }
+            // Handle decimal minutes
+            return parseFloat(durationStr);
+        }
+
+        function formatDuration(minutes) {
+            const totalSeconds = Math.round(minutes * 60);
+            const mins = Math.floor(totalSeconds / 60);
+            const secs = totalSeconds % 60;
+            return `${mins}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function parseTrackList(trackListText) {
+            const lines = trackListText.trim().split('\n').filter(line => line.trim());
+            const tracks = [];
+            
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i].trim();
+                const lastDashIndex = line.lastIndexOf(' - ');
+                
+                if (lastDashIndex === -1) {
+                    throw new Error(`Line ${i + 1}: Invalid format. Use "Track Name - Duration"`);
+                }
+                
+                const name = line.substring(0, lastDashIndex).trim();
+                const durationStr = line.substring(lastDashIndex + 3).trim();
+                
+                if (!name) {
+                    throw new Error(`Line ${i + 1}: Track name cannot be empty`);
+                }
+                
+                const duration = parseDuration(durationStr);
+                
+                if (isNaN(duration) || duration <= 0) {
+                    throw new Error(`Line ${i + 1}: Invalid duration "${durationStr}"`);
+                }
+                
+                tracks.push({ name, duration });
+            }
+            
+            return tracks;
+        }
+
+        function optimizeDistribution(tracks, capacity) {
+            // Sort tracks by duration (descending) for better bin packing
+            const sortedTracks = [...tracks].sort((a, b) => b.duration - a.duration);
+            
+            let sideA = [];
+            let sideB = [];
+            let sideADuration = 0;
+            let sideBDuration = 0;
+            
+            // Use a greedy approach with look-ahead
+            for (const track of sortedTracks) {
+                // Check if track fits on either side
+                const fitsOnA = sideADuration + track.duration <= capacity;
+                const fitsOnB = sideBDuration + track.duration <= capacity;
+                
+                if (!fitsOnA && !fitsOnB) {
+                    // Track doesn't fit on either side
+                    continue;
+                }
+                
+                if (fitsOnA && fitsOnB) {
+                    // Choose the side that will have better balance after adding this track
+                    const diffIfA = Math.abs((sideADuration + track.duration) - sideBDuration);
+                    const diffIfB = Math.abs(sideADuration - (sideBDuration + track.duration));
+                    
+                    if (diffIfA <= diffIfB) {
+                        sideA.push(track);
+                        sideADuration += track.duration;
+                    } else {
+                        sideB.push(track);
+                        sideBDuration += track.duration;
+                    }
+                } else if (fitsOnA) {
+                    sideA.push(track);
+                    sideADuration += track.duration;
+                } else {
+                    sideB.push(track);
+                    sideBDuration += track.duration;
+                }
+            }
+            
+            return {
+                sideA: { tracks: sideA, duration: sideADuration },
+                sideB: { tracks: sideB, duration: sideBDuration }
+            };
+        }
+
+        function displayResults(result, capacity) {
+            const sideAList = document.getElementById('side-a-tracks');
+            const sideBList = document.getElementById('side-b-tracks');
+            
+            // Clear previous results
+            sideAList.innerHTML = '';
+            sideBList.innerHTML = '';
+            
+            // Display Side A tracks
+            result.sideA.tracks.forEach(track => {
+                const li = document.createElement('li');
+                li.className = 'track-item';
+                li.innerHTML = `
+                    <span class="track-name">${track.name}</span>
+                    <span class="track-duration">${formatDuration(track.duration)}</span>
+                `;
+                sideAList.appendChild(li);
+            });
+            
+            // Display Side B tracks
+            result.sideB.tracks.forEach(track => {
+                const li = document.createElement('li');
+                li.className = 'track-item';
+                li.innerHTML = `
+                    <span class="track-name">${track.name}</span>
+                    <span class="track-duration">${formatDuration(track.duration)}</span>
+                `;
+                sideBList.appendChild(li);
+            });
+            
+            // Update duration displays
+            document.getElementById('side-a-duration').textContent = formatDuration(result.sideA.duration);
+            document.getElementById('side-b-duration').textContent = formatDuration(result.sideB.duration);
+            
+            // Calculate and display statistics
+            const totalTracks = result.sideA.tracks.length + result.sideB.tracks.length;
+            const totalDuration = result.sideA.duration + result.sideB.duration;
+            const sideADeadAir = Math.max(0, capacity - result.sideA.duration);
+            const sideBDeadAir = Math.max(0, capacity - result.sideB.duration);
+            const efficiency = ((totalDuration / (capacity * 2)) * 100);
+            
+            document.getElementById('total-tracks').textContent = totalTracks;
+            document.getElementById('total-duration').textContent = formatDuration(totalDuration);
+            document.getElementById('side-a-dead-air').textContent = formatDuration(sideADeadAir);
+            document.getElementById('side-b-dead-air').textContent = formatDuration(sideBDeadAir);
+            document.getElementById('efficiency').textContent = efficiency.toFixed(1) + '%';
+            
+            // Show results
+            document.getElementById('results').style.display = 'block';
+        }
+
+        function showError(message) {
+            const container = document.getElementById('error-container');
+            container.innerHTML = `<div class="error-message">${message}</div>`;
+        }
+
+        function clearError() {
+            document.getElementById('error-container').innerHTML = '';
+        }
+
+        function optimizePlaylist() {
+            clearError();
+            
+            try {
+                const trackListText = document.getElementById('tracks').value;
+                const capacity = parseFloat(document.getElementById('capacity').value);
+                
+                if (!trackListText.trim()) {
+                    throw new Error('Please enter at least one track');
+                }
+                
+                if (isNaN(capacity) || capacity <= 0) {
+                    throw new Error('Please enter a valid cassette capacity');
+                }
+                
+                const tracks = parseTrackList(trackListText);
+                
+                if (tracks.length === 0) {
+                    throw new Error('No valid tracks found');
+                }
+                
+                // Check if any track exceeds capacity
+                const oversizedTracks = tracks.filter(track => track.duration > capacity);
+                if (oversizedTracks.length > 0) {
+                    const trackNames = oversizedTracks.map(track => `"${track.name}"`).join(', ');
+                    throw new Error(`The following tracks exceed the cassette capacity: ${trackNames}`);
+                }
+                
+                const result = optimizeDistribution(tracks, capacity);
+                displayResults(result, capacity);
+                
+            } catch (error) {
+                showError(error.message);
+                document.getElementById('results').style.display = 'none';
+            }
+        }
+
+        // Add sample data for demonstration
+        document.addEventListener('DOMContentLoaded', function() {
+            const sampleTracks = `Bohemian Rhapsody - 5:55
+Don't Stop Believin' - 4:10
+Stairway to Heaven - 8:02
+Sweet Child O' Mine - 5:03
+Hotel California - 6:30
+Imagine - 3:07
+Like a Rolling Stone - 6:13
+Billie Jean - 4:54
+Smells Like Teen Spirit - 5:01
+Yesterday - 2:05`;
+            
+            document.getElementById('tracks').value = sampleTracks;
+        });
+    </script>
+</body>
+</html>
